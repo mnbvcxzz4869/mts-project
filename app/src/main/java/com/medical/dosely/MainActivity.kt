@@ -1,34 +1,37 @@
 package com.medical.dosely
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import io.github.jan.supabase.auth.auth
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.medical.dosely.data.remote.SupabaseClientProvider
-import com.medical.dosely.ui.components.DoselyBottomNavBar
 import com.medical.dosely.ui.components.DoselyDestination
+import com.medical.dosely.ui.screens.calendar.CalendarRoute
+import com.medical.dosely.ui.screens.profile.ProfileRoute
+import com.medical.dosely.ui.screens.profile.ProfileSetupRoute
+import com.medical.dosely.ui.screens.scanner.ScanScreen
+import com.medical.dosely.ui.screens.auth.SignInViewModel
+import com.medical.dosely.ui.screens.auth.SignInScreen
+import com.medical.dosely.ui.screens.auth.SignUpScreen
+import com.medical.dosely.ui.screens.auth.SignUpViewModel
+import com.medical.dosely.ui.screens.home.HomeRoute
+import com.medical.dosely.ui.screens.stock.StockRoute
 import com.medical.dosely.ui.theme.DoselyTheme
-import io.github.jan.supabase.auth.auth
 
 object Routes {
     const val SIGN_IN = "sign_in"
@@ -68,37 +71,72 @@ class MainActivity : ComponentActivity() {
                     startDestination = startRoute
                 ) {
                     composable(Routes.SIGN_IN) {
-                        PlaceholderScreen("Sign In (Member 2)")
+                        val authViewModel: SignInViewModel = viewModel()
+                        SignInScreen(
+                            viewModel = authViewModel,
+                            onSignUpClick = { navController.navigate(Routes.SIGN_UP) },
+                            onSignInSuccess = {
+                                this@MainActivity.getSharedPreferences("auth", MODE_PRIVATE).edit()
+                                    .putBoolean("remember", authViewModel.uiState.value.rememberMe).apply()
+                                navController.navigate(Routes.PROFILE_SETUP) {
+                                    popUpTo(Routes.SIGN_IN) { inclusive = true }
+                                }
+                            }
+                        )
                     }
 
                     composable(Routes.SIGN_UP) {
-                        PlaceholderScreen("Sign Up (Member 2)")
+                        val signUpViewModel: SignUpViewModel = viewModel()
+                        SignUpScreen(
+                            viewModel = signUpViewModel,
+                            onSignInClick = { navController.popBackStack() },
+                            onSignUpSuccess = { navController.popBackStack() }
+                        )
                     }
 
                     composable(Routes.PROFILE_SETUP) {
-                        PlaceholderScreen("Profile Setup (Member 2)")
+                        ProfileSetupRoute(onDone = {
+                            navController.navigate(Routes.HOME) {
+                                popUpTo(Routes.PROFILE_SETUP) { inclusive = true }
+                            }
+                        })
                     }
 
                     composable(Routes.HOME) {
-                        PlaceholderTabScreen("Home (Member 3)", DoselyDestination.Home, onNavigate)
+                        HomeRoute(onNavigate = onNavigate)
                     }
 
                     composable(DoselyDestination.Scanner.route) {
-                        PlaceholderTabScreen("Scanner (Member 4)", DoselyDestination.Scanner, onNavigate)
+                        ScanScreen(
+                            onSaved = {
+                                navController.navigate(Routes.HOME) {
+                                    popUpTo(Routes.HOME) { inclusive = true }
+                                }
+                            },
+                            onBack = { navController.popBackStack() }
+                        )
                     }
 
                     composable(DoselyDestination.Calendar.route) {
-                        PlaceholderTabScreen("Calendar (Member 5)", DoselyDestination.Calendar, onNavigate)
+                        CalendarRoute(onNavigate = onNavigate)
                     }
 
                     composable(DoselyDestination.Profile.route) {
-                        PlaceholderTabScreen("Profile (Member 2)", DoselyDestination.Profile, onNavigate)
+                        ProfileRoute(
+                            onNavigate = onNavigate,
+                            onLoggedOut = {
+                                navController.navigate(Routes.SIGN_IN) {
+                                    popUpTo(Routes.HOME) { inclusive = true }
+                                }
+                            }
+                        )
                     }
 
                     composable(DoselyDestination.Stock.route) {
-                        PlaceholderTabScreen("Stock (Member 5)", DoselyDestination.Stock, onNavigate)
+                        StockRoute(onNavigate = onNavigate)
                     }
                 }
+
             }
         }
     }
@@ -115,26 +153,6 @@ class MainActivity : ComponentActivity() {
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.navigationBars())
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(label: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(label)
-    }
-}
-
-@Composable
-private fun PlaceholderTabScreen(
-    label: String,
-    current: DoselyDestination,
-    onNavigate: (DoselyDestination) -> Unit
-) {
-    Scaffold(bottomBar = { DoselyBottomNavBar(current = current, onNavigate = onNavigate) }) { inner ->
-        Box(Modifier.fillMaxSize().padding(inner), contentAlignment = Alignment.Center) {
-            Text(label)
-        }
     }
 }
 

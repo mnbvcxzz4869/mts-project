@@ -29,6 +29,7 @@ import com.medical.dosely.ui.components.DoselyBottomNavBar
 import com.medical.dosely.ui.components.DoselyDestination
 import com.medical.dosely.ui.theme.DoselyTheme
 import io.github.jan.supabase.auth.auth
+import com.medical.dosely.ui.screens.home.HomeRoute
 
 object Routes {
     const val SIGN_IN = "sign_in"
@@ -80,7 +81,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable(Routes.HOME) {
-                        PlaceholderTabScreen("Home (Member 3)", DoselyDestination.Home, onNavigate)
+                        HomeRoute(onNavigate = onNavigate)
                     }
 
                     composable(DoselyDestination.Scanner.route) {

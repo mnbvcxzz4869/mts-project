@@ -1,8 +1,5 @@
 package com.medical.dosely.data.remote
 
-import com.medical.dosely.BuildConfig
-import com.squareup.moshi.Moshi
-import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,13 +48,5 @@ object SupabaseRepositoryProvider {
     fun clearSessionCache() {
         cachedUserId = null
         cachedProfileId = null
-    }
-
-    val api: SupabaseApi by lazy {
-        provideSupabaseApi(
-            supabaseUrl = BuildConfig.SUPABASE_URL,
-            anonKey = BuildConfig.SUPABASE_KEY,
-            accessToken = { SupabaseClientProvider.client.auth.currentAccessTokenOrNull() }
-        )
     }
 }

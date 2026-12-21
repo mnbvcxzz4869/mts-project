@@ -29,6 +29,8 @@ import com.medical.dosely.ui.components.DoselyBottomNavBar
 import com.medical.dosely.ui.components.DoselyDestination
 import com.medical.dosely.ui.theme.DoselyTheme
 import io.github.jan.supabase.auth.auth
+import com.medical.dosely.ui.screens.stock.StockRoute
+import com.medical.dosely.ui.screens.calendar.CalendarRoute
 
 object Routes {
     const val SIGN_IN = "sign_in"
@@ -88,7 +90,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable(DoselyDestination.Calendar.route) {
-                        PlaceholderTabScreen("Calendar (Member 5)", DoselyDestination.Calendar, onNavigate)
+                        CalendarRoute(onNavigate = onNavigate)
                     }
 
                     composable(DoselyDestination.Profile.route) {
@@ -96,7 +98,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable(DoselyDestination.Stock.route) {
-                        PlaceholderTabScreen("Stock (Member 5)", DoselyDestination.Stock, onNavigate)
+                        StockRoute(onNavigate = onNavigate)
                     }
                 }
             }

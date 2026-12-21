@@ -29,6 +29,7 @@ import com.medical.dosely.ui.components.DoselyBottomNavBar
 import com.medical.dosely.ui.components.DoselyDestination
 import com.medical.dosely.ui.theme.DoselyTheme
 import io.github.jan.supabase.auth.auth
+import com.medical.dosely.ui.screens.scanner.ScanScreen
 
 object Routes {
     const val SIGN_IN = "sign_in"
@@ -84,7 +85,16 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable(DoselyDestination.Scanner.route) {
-                        PlaceholderTabScreen("Scanner (Member 4)", DoselyDestination.Scanner, onNavigate)
+                        ScanScreen(
+                            onSaved = {
+                                navController.navigate(DoselyDestination.Stock.route) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onBack = {
+                                navController.popBackStack()
+                            }
+                        )
                     }
 
                     composable(DoselyDestination.Calendar.route) {
